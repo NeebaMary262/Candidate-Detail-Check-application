@@ -64,7 +64,7 @@ def check(qtype, value):
         if run("select 1 from answer where type = 'email' and lower(answer) = ?",
                (value.lower(),)):
             return "already registered"
-        if value.endswith("@gmail.com") or value.startswith("test@"):
+        if value.endswith("@gmial.com") or value.startswith("test@"):
             return "confirm"
 
     elif qtype == "phone":
