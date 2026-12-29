@@ -14,14 +14,12 @@ A Streamlit app where a talking 2D avatar asks candidates for their details, che
    ```
    pip install -r requirements.txt
    ```
-2. Download the All India Pincode Directory CSV from
-   https://www.data.gov.in/catalog/all-india-pincode-directory
-   Save it as `pincode.csv` in the project folder.
-3. Create a folder named `.streamlit`, and inside it a file named `secrets.toml`:
+
+2. Create a folder named `.streamlit`, and inside it a file named `secrets.toml`:
    ```
    admin_password = "your-password"
    ```
-4. Run the app:
+3. Run the app:
    ```
    streamlit run app.py
    ```
