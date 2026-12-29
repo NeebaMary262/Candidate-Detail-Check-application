@@ -1,4 +1,3 @@
 database.db
-.streamlit/secrets.toml
+
 __pycache__/
-pincode.csv
