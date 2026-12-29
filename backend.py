@@ -1,4 +1,4 @@
-
+import csv
 import re
 import sqlite3
 
@@ -22,12 +22,11 @@ def setup_db():
     run("create table if not exists answer "
         "(candidate_id integer, question text, type text, answer text, first_wrong text)")
 
-    
     if not old:
-        add_question("What is your full name?", "Use letters only. Type your first, middle (if any) and last name, separated by spaces.", "name")
-        add_question("What is your email ID?", "Example: anu@gmail.com", "email")
-        add_question("What is your phone number?", "10 digit mobile number.", "phone")
-        add_question("What is your address?", "House, street, city and PIN code.", "address")
+        add_question("What is your full name?", "First name and last name. Middle name is optional.", "name")
+        add_question("What is your email ID?", "Example: anu@gmail.com.", "email")
+        add_question("What is your phone number?", "Start with +91, then 10 digits.", "phone")
+        add_question("What is your address?", "House and street (optional), City, PIN code. Use commas.", "address")
 
 
 def get_questions():
@@ -48,6 +47,21 @@ def delete_question(qid):
     run("delete from question where id = ?", (qid,))
 
 
+# read the India Post file one time
+def load_pins():
+    pins = {}
+    with open("pincode.csv", encoding="utf-8", errors="ignore") as f:
+        for row in csv.DictReader(f):
+            row = {k.lower(): v for k, v in row.items()}
+            office = re.sub(r"\s*\b[HSB]\.?O\.?$", "", row["officename"], flags=re.I)
+            places = pins.setdefault(row["pincode"], set())
+            places.add(office.strip().lower())
+            places.add(row["district"].strip().lower())
+    return pins
+
+
+PINS = load_pins()
+
 
 def check(qtype, value):
     value = value.strip()
@@ -55,26 +69,49 @@ def check(qtype, value):
         return "missing"
 
     if qtype == "name":
-        if not value.replace(" ", "").replace(".", "").isalpha():
-            return "wrong"
+        parts = value.split()
+        for part in parts:
+            if not part.replace(".", "").replace("'", "").replace("-", "").isalpha():
+                return "wrong"
+        if len(value.replace(".", "").replace(" ", "")) < 2:
+            return "incomplete"
+        if len(parts) < 2:
+            return "confirm"
 
     elif qtype == "email":
-        if not re.fullmatch(r"[\w.+-]+@[\w-]+(\.[\w-]+)+", value):
+        if ".." in value or not re.fullmatch(r"[\w.+-]+@[\w-]+(\.[\w-]+)*\.[A-Za-z]{2,}", value):
             return "wrong"
         if run("select 1 from answer where type = 'email' and lower(answer) = ?",
                (value.lower(),)):
             return "already registered"
+<<<<<<< HEAD
         if value.endswith("@gmial.com") or value.startswith("test@"):
             return "confirm"
+=======
+       
+        if value.lower().endswith(("@gmial.com", "@gmai.com", "@gmail.co", "@yaho.com", "@hotmial.com")) or value.lower().startswith("test@"):
+              return "confirm"
+>>>>>>> d87e0b0 (Remove local data)
 
+   
     elif qtype == "phone":
-        if not re.fullmatch(r"[6-9][0-9]{9}", value):
+        number = value.replace(" ", "")
+        if number.startswith("+91"):
+            number = number[3:]
+        if not re.fullmatch(r"[6-9][0-9]{9}", number):
+            return "wrong"
+        if len(set(number)) == 1:
             return "wrong"
 
     elif qtype == "address":
-        if "," not in value:
+        parts = [p.strip() for p in value.split(",") if p.strip()]
+        if len(parts) < 2:
             return "incomplete"
-        if not re.search(r"[0-9]{6}", value):
+        city = parts[-2].lower()
+        pin = parts[-1].replace(" ", "")
+        if pin not in PINS:
+            return "wrong"
+        if city not in PINS[pin]:
             return "confirm"
 
     elif qtype == "detail":
@@ -82,7 +119,6 @@ def check(qtype, value):
             return "incomplete"
 
     return "ok"
-
 
 
 def save_answers(answers):
@@ -97,3 +133,9 @@ def save_answers(answers):
 
 def get_answers():
     return run("select candidate_id, question, answer, first_wrong from answer")
+<<<<<<< HEAD
+=======
+def get_welcome():
+    return ("Welcome to your HR interview. It is lovely to meet you. "
+            "Please relax and answer a few simple questions.")
+>>>>>>> d87e0b0 (Remove local data)

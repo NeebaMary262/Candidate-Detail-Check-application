@@ -2,7 +2,7 @@
 import streamlit as st
 from frontend import show_humanoid
 from backend import (setup_db, get_questions, add_question, edit_question,
-                     delete_question, check, save_answers, get_answers)
+                     delete_question, check, save_answers, get_answers, get_welcome)
 
 setup_db()
 TYPES = ["name", "email", "phone", "address", "text", "detail"]
@@ -29,6 +29,10 @@ page = st.sidebar.radio("Page", ["Interview", "Admin"])
 
 if page == "Admin":
     st.title("Admin")
+    password = st.text_input("Password", type="password")
+    if password != st.secrets["admin_password"]:
+        st.info("Enter the admin password.")
+        st.stop()
     for qid, text, instruction, qtype in get_questions():
         with st.expander(text):
             with st.form("edit" + str(qid)):
@@ -60,7 +64,6 @@ else:
     s = st.session_state
     questions = s.questions
 
-    # the browser allows sound only after a click
     if not s.started:
         st.title("Add your details")
         if st.button("Start filling details"):
@@ -69,7 +72,10 @@ else:
 
     elif s.number < len(questions):
         qid, text, instruction, qtype = questions[s.number]
-        show_humanoid(s.message or text, s.turn)
+        spoken = s.message or text
+        if s.number == 0 and not s.message:
+            spoken = get_welcome() + " " + text
+        show_humanoid(spoken, s.turn)
         st.caption(instruction)
 
         with st.form("answer" + str(s.number), clear_on_submit=False):
@@ -80,7 +86,6 @@ else:
             s.turn += 1
             result = check(qtype, value)
 
-            # same unusual answer given twice means the user confirms it
             if result == "confirm" and value == s.confirm:
                 result = "ok"
 
@@ -95,7 +100,9 @@ else:
                 s.message = "That looks unusual. If it is correct, submit it again."
             else:
                 s.wrong = value
-                s.message = "Your answer is " + result + ". " + instruction + " " + text
+                # s.message = "Your answer is " + result + ". " + instruction.rstrip(".")  + text
+                s.message = "Your answer is " + result + ". " + text + " " + instruction
+
             st.rerun()
 
     else:
