@@ -84,14 +84,9 @@ def check(qtype, value):
         if run("select 1 from answer where type = 'email' and lower(answer) = ?",
                (value.lower(),)):
             return "already registered"
-<<<<<<< HEAD
-        if value.endswith("@gmial.com") or value.startswith("test@"):
-            return "confirm"
-=======
        
         if value.lower().endswith(("@gmial.com", "@gmai.com", "@gmail.co", "@yaho.com", "@hotmial.com")) or value.lower().startswith("test@"):
               return "confirm"
->>>>>>> d87e0b0 (Remove local data)
 
    
     elif qtype == "phone":
@@ -133,9 +128,6 @@ def save_answers(answers):
 
 def get_answers():
     return run("select candidate_id, question, answer, first_wrong from answer")
-<<<<<<< HEAD
-=======
 def get_welcome():
     return ("Welcome to your HR interview. It is lovely to meet you. "
             "Please relax and answer a few simple questions.")
->>>>>>> d87e0b0 (Remove local data)
